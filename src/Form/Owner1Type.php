@@ -41,10 +41,13 @@ class Owner1Type extends AbstractType
     }
 
     public function configureOptions(OptionsResolver $resolver): void
-    {
-        $resolver->setDefaults([
-    'data_class' => Owner::class,
-    'csrf_protection' => true,
-]);
-    }
+{
+    $resolver->setDefaults([
+        'data_class' => Owner::class,
+        'csrf_protection' => true,
+        'csrf_field_name' => '_token',
+        'csrf_token_id' => 'owner1',  
+    ]);
+}
+
 }

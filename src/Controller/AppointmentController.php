@@ -22,37 +22,44 @@ final class AppointmentController extends AbstractController
         ]);
     }
 
-   #[Route('/new', name: 'app_appointment_new', methods: ['GET', 'POST'])]
-public function new(Request $request, EntityManagerInterface $entityManager): Response
-{
-    $appointment = new Appointment();
+    #[Route('/new', name: 'app_appointment_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $appointment = new Appointment();
 
-    $selectedService = $request->query->get('service');
-    if ($selectedService) {
-        $appointment->setService($selectedService);
+        // ✅ FIXED: use setType() instead of setService()
+        $selectedType = $request->query->get('type');
+        if ($selectedType) {
+            $appointment->setType($selectedType);
+        }
+
+        $form = $this->createForm(AppointmentType::class, $appointment);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($appointment);
+            $entityManager->flush();
+
+            // ✅ Handle admin redirect
+            if ($request->query->get('from') === 'admin') {
+                return $this->redirectToRoute('app_admin_dashboard');
+            }
+
+            return $this->redirectToRoute('app_appointment_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('appointment/new.html.twig', [
+            'appointment' => $appointment,
+            'form' => $form,
+        ]);
     }
-
-    $form = $this->createForm(AppointmentType::class, $appointment);
-    $form->handleRequest($request);
-
-    if ($form->isSubmitted() && $form->isValid()) {
-        $entityManager->persist($appointment);
-        $entityManager->flush();
-
-        return $this->redirectToRoute('app_appointment_index', [], Response::HTTP_SEE_OTHER);
-    }
-
-    return $this->render('appointment/new.html.twig', [
-        'appointment' => $appointment,
-        'form' => $form,
-    ]);
-}
 
     #[Route('/{id}', name: 'app_appointment_show', methods: ['GET'])]
-    public function show(Appointment $appointment): Response
+    public function show(Request $request, Appointment $appointment): Response
     {
         return $this->render('appointment/show.html.twig', [
             'appointment' => $appointment,
+            'fromAdmin' => $request->query->get('from') === 'admin',
         ]);
     }
 
@@ -64,6 +71,10 @@ public function new(Request $request, EntityManagerInterface $entityManager): Re
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
+
+            if ($request->query->get('from') === 'admin') {
+                return $this->redirectToRoute('app_admin_dashboard');
+            }
 
             return $this->redirectToRoute('app_appointment_index', [], Response::HTTP_SEE_OTHER);
         }
@@ -77,9 +88,13 @@ public function new(Request $request, EntityManagerInterface $entityManager): Re
     #[Route('/{id}', name: 'app_appointment_delete', methods: ['POST'])]
     public function delete(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('delete'.$appointment->getId(), $request->getPayload()->getString('_token'))) {
+        if ($this->isCsrfTokenValid('delete' . $appointment->getId(), $request->request->get('_token'))) {
             $entityManager->remove($appointment);
             $entityManager->flush();
+        }
+
+        if ($request->query->get('from') === 'admin') {
+            return $this->redirectToRoute('app_admin_dashboard');
         }
 
         return $this->redirectToRoute('app_appointment_index', [], Response::HTTP_SEE_OTHER);

@@ -9,12 +9,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/owner')]
-final class OwnerController extends AbstractController
+class OwnerController extends AbstractController
 {
-    #[Route(name: 'app_owner_index', methods: ['GET'])]
+    // ✅ List all owners
+    #[Route('/', name: 'app_owner_index', methods: ['GET'])]
     public function index(OwnerRepository $ownerRepository): Response
     {
         return $this->render('owner/index.html.twig', [
@@ -22,26 +23,28 @@ final class OwnerController extends AbstractController
         ]);
     }
 
+    // ✅ Create new owner
     #[Route('/new', name: 'app_owner_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $em): Response
     {
         $owner = new Owner();
         $form = $this->createForm(Owner1Type::class, $owner);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($owner);
-            $entityManager->flush();
+            $em->persist($owner);
+            $em->flush();
 
-            return $this->redirectToRoute('app_owner_index', [], Response::HTTP_SEE_OTHER);
+            $this->addFlash('success', 'Owner added successfully!');
+            return $this->redirectToRoute('app_owner_index');
         }
 
         return $this->render('owner/new.html.twig', [
-            'owner' => $owner,
             'form' => $form,
         ]);
     }
 
+    // ✅ Show owner details
     #[Route('/{id}', name: 'app_owner_show', methods: ['GET'])]
     public function show(Owner $owner): Response
     {
@@ -50,16 +53,18 @@ final class OwnerController extends AbstractController
         ]);
     }
 
+    // ✅ Edit owner
     #[Route('/{id}/edit', name: 'app_owner_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Owner $owner, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, Owner $owner, EntityManagerInterface $em): Response
     {
         $form = $this->createForm(Owner1Type::class, $owner);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
+            $em->flush();
 
-            return $this->redirectToRoute('app_owner_index', [], Response::HTTP_SEE_OTHER);
+            $this->addFlash('success', 'Owner updated successfully!');
+            return $this->redirectToRoute('app_owner_index');
         }
 
         return $this->render('owner/edit.html.twig', [
@@ -68,16 +73,18 @@ final class OwnerController extends AbstractController
         ]);
     }
 
-   #[Route('/{id}', name: 'app_owner_delete', methods: ['POST'])]
-    public function delete(Request $request, Owner $owner, EntityManagerInterface $entityManager): Response
+    // ✅ Delete owner
+    #[Route('/{id}', name: 'app_owner_delete', methods: ['POST'])]
+    public function delete(Request $request, Owner $owner, EntityManagerInterface $em): Response
     {
-    if ($this->isCsrfTokenValid('delete' . $owner->getId(), $request->request->get('_token'))) {
-        $entityManager->remove($owner);
-        $entityManager->flush();
+        if ($this->isCsrfTokenValid('delete' . $owner->getId(), $request->request->get('_token'))) {
+            $em->remove($owner);
+            $em->flush();
+            $this->addFlash('success', 'Owner deleted successfully!');
+        } else {
+            $this->addFlash('error', 'Invalid CSRF token. Please try again.');
+        }
+
+        return $this->redirectToRoute('app_owner_index');
     }
-
-    return $this->redirectToRoute('app_owner_index', [], Response::HTTP_SEE_OTHER);
-}
-
-
 }

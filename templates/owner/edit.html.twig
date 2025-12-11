@@ -20,11 +20,12 @@
             <!-- Form Buttons -->
             <div class="form-actions">
                 <button class="btn btn-primary">💾 Update Owner</button>
-                {{ include('owner/_delete_form.html.twig', {'button_class': 'btn btn-danger'}) }}
             </div>
 
             {{ form_rest(form) }}
         {{ form_end(form) }}
+
+        {{ include('owner/_delete_form.html.twig', {'button_class': 'btn btn-danger'}) }}
     </div>
 </div>
 {% endblock %}

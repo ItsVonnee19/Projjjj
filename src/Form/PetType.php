@@ -51,11 +51,13 @@ class Pet1Type extends AbstractType
     }
 
     public function configureOptions(OptionsResolver $resolver): void
-    {
-       $resolver->setDefaults([
-    'data_class' => Pet::class,
-    'csrf_protection' => true,
-]);
+{
+    $resolver->setDefaults([
+        'data_class' => Pet::class,
+        'csrf_protection' => true,
+        'csrf_field_name' => '_token',
+        'csrf_token_id' => 'pet1',   
+    ]);
+}
 
-    }
 }

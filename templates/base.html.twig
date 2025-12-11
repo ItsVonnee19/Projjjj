@@ -1,26 +1,186 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Pet Registration System{% endblock %}</title>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}🐾 PawPrint - Pet Registration System{% endblock %}</title>
 
-        {{ encore_entry_link_tags('app') }}
-    </head>
+    {{ encore_entry_link_tags('app') }}
 
-    <body>
+    {% block stylesheets %}
+    <style>
+        /* 🌿 General layout */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fffdf8, #f5e9d5);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 🐾 Navigation Bar */
+        header nav {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 15px 20px;
+            background: #fffaf2;
+            border-bottom: 2px solid #8C6B2F;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header nav a {
+            color: #8C6B2F;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        header nav a:hover {
+            color: #c09c62;
+            transform: scale(1.08);
+        }
+
+        /* 🩶 Main Content */
+        main {
+            flex: 1;
+            padding: 30px;
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 🧁 Buttons */
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-primary {
+            background-color: #8C6B2F;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #d6c7a1;
+            color: #333;
+        }
+
+        .btn-warning {
+            background-color: #ffcc66;
+            color: #333;
+        }
+
+        .btn-danger {
+            background-color: #d9534f;
+            color: white;
+        }
+
+        .btn-info {
+            background-color: #5bc0de;
+            color: white;
+        }
+
+        /* 🐕 Table styling */
+        table.dataTable {
+            width: 100% !important;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        table.dataTable thead {
+            background-color: #8C6B2F;
+            color: white;
+            text-align: center;
+        }
+
+        table.dataTable tbody tr:hover {
+            background-color: #fff4e6;
+        }
+
+        /* 🐾 Footer */
+        footer {
+            text-align: center;
+            background: #fffaf2;
+            border-top: 2px solid #8C6B2F;
+            padding: 10px;
+            font-size: 0.9rem;
+            color: #8C6B2F;
+        }
+
+        /* 🪶 Cards for Admin Dashboard */
+        .card {
+            background: #fff;
+            border-radius: 15px;
+            text-align: center;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #8C6B2F;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #000;
+        }
+    </style>
+    {% endblock %}
+</head>
+
+<body>
+
+    <!-- 🐾 Navbar -->
+    {% if app.request.attributes.get('_route') != 'app_admin_dashboard' %}
         <header>
-           <nav style="display:flex; justify-content:center; gap:20px; padding:15px; background:#fff; border-bottom:2px solid #8C6B2F;">
-    <a href="{{ path('app_home') }}" style="color:#8C6B2F; text-decoration:none; font-weight:bold;">Home</a>
-    <a href="{{ path('app_service') }}" style="color:#8C6B2F; text-decoration:none; font-weight:bold;">Services</a>
-    <a href="{{ path('app_owner_index') }}" style="color:#8C6B2F; text-decoration:none; font-weight:bold;">Owners</a>
-    <a href="{{ path('app_pet_index') }}" style="color:#8C6B2F; text-decoration:none; font-weight:bold;">Pets</a>
-    <a href="{{ path('app_booking_index') }}" style="color:#8C6B2F; text-decoration:none; font-weight:bold;">Bookings</a>
-    <a href="{{ path('app_appointment_index') }}" style="color:#8C6B2F; text-decoration:none; font-weight:bold;">Appointments</a>
-           </nav>
+            <nav>
+                <a href="{{ path('app_home') }}">🏠 Home</a>
+                <a href="{{ path('app_service') }}">🛁 Services</a>
+                <a href="{{ path('app_owner_index') }}">👤 Owners</a>
+                <a href="{{ path('app_pet_index') }}">🐾 Pets</a>
+                <a href="{{ path('app_booking_index') }}">📅 Bookings</a>
+                <a href="{{ path('app_appointment_index') }}">🩺 Appointments</a>
+                <a href="{{ path('app_admin_dashboard') }}">📊 Admin</a>
+            </nav>
         </header>
+    {% endif %}
 
+    <!-- 🩷 Main Content -->
+    <main>
         {% block body %}{% endblock %}
+    </main>
 
+    <!-- 🐾 Footer -->
+    {% if app.request.attributes.get('_route') != 'app_admin_dashboard' %}
+        <footer>
+            <p>© 2025 PawPrint | Every pet deserves love, comfort, and total attention.</p>
+        </footer>
+    {% endif %}
+
+    {% block javascripts %}
         {{ encore_entry_script_tags('app') }}
-    </body>
+    {% endblock %}
+</body>
 </html>

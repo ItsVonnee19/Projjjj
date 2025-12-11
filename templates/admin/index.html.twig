@@ -1,0 +1,218 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Dashboard - PawPrint{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>🐾 PawPrint Admin</h2>
+        <ul>
+            <li><a href="#" onclick="toggleTable('ownersTable')">👤 Owners</a></li>
+            <li><a href="#" onclick="toggleTable('petsTable')">🐶 Pets</a></li>
+            <li><a href="#" onclick="toggleTable('bookingsTable')">📅 Bookings</a></li>
+            <li><a href="#" onclick="toggleTable('appointmentsTable')">🩺 Appointments</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <h1>📊 Admin Dashboard</h1>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="card"><h3>Total Owners</h3><p>{{ totalOwners }}</p></div>
+            <div class="card"><h3>Total Pets</h3><p>{{ totalPets }}</p></div>
+            <div class="card"><h3>Total Bookings</h3><p>{{ totalBookings }}</p></div>
+            <div class="card"><h3>Total Appointments</h3><p>{{ totalAppointments }}</p></div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="charts-section">
+            <h2>📈 Overview</h2>
+            <canvas id="statsChart" class="chart-small"></canvas>
+        </div>
+
+        <!-- Tables Section -->
+        <div class="tables-section">
+            <h2>📋 Manage Records</h2>
+
+            <div id="ownersTable" class="hidden-table">
+                {% include 'admin/partials/_owners.html.twig' %}
+            </div>
+            <div id="petsTable" class="hidden-table">
+                {% include 'admin/partials/_pets.html.twig' %}
+            </div>
+            <div id="bookingsTable" class="hidden-table">
+                {% include 'admin/partials/_bookings.html.twig' %}
+            </div>
+            <div id="appointmentsTable" class="hidden-table">
+                {% include 'admin/partials/_appointments.html.twig' %}
+            </div>
+        </div>
+    </main>
+
+    <!-- 🏠 Back to Home -->
+    <a href="{{ path('app_home') }}" class="back-home-btn">⬅ Back to Home</a>
+</div>
+
+<!-- Chart + Table Toggle Logic -->
+{% block javascripts %}
+{{ parent() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Chart.js setup
+    const ctx = document.getElementById('statsChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Owners', 'Pets', 'Bookings', 'Appointments'],
+                datasets: [{
+                    label: 'Total Count',
+                    data: [{{ totalOwners }}, {{ totalPets }}, {{ totalBookings }}, {{ totalAppointments }}],
+                    backgroundColor: ['#8C6B2F', '#A77C3E', '#C19A5B', '#E8CFAE'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    // Toggle Tables
+    window.toggleTable = function(id) {
+        document.querySelectorAll('.hidden-table').forEach(el => el.style.display = 'none');
+        const table = document.getElementById(id);
+        if (table) {
+            table.style.display = 'block';
+        }
+    };
+});
+</script>
+
+<style>
+/* Layout */
+.dashboard-container {
+    display: flex;
+    min-height: 90vh;
+    position: relative;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 240px;
+    background: #8C6B2F;
+    color: white;
+    padding: 20px;
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+    box-shadow: 2px 0 6px rgba(0,0,0,0.2);
+}
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.sidebar a {
+    display: block;
+    padding: 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: white;
+    margin-bottom: 10px;
+    transition: background 0.3s;
+}
+.sidebar a:hover {
+    background: #A77C3E;
+}
+
+/* Main */
+.dashboard-main {
+    flex: 1;
+    padding: 30px;
+}
+
+/* Stat Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.card h3 {
+    color: #8C6B2F;
+}
+.card p {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+/* Chart */
+.charts-section {
+    text-align: center;
+    margin-bottom: 40px;
+}
+.chart-small {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Tables */
+.hidden-table {
+    display: none;
+    margin-top: 20px;
+}
+.tables-section h2 {
+    margin-bottom: 10px;
+    color: #8C6B2F;
+}
+
+/* Back to Home Button */
+.back-home-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: #8C6B2F;
+    color: white;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    transition: all 0.2s;
+}
+.back-home-btn:hover {
+    background: #A77C3E;
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        border-radius: 0;
+        text-align: center;
+    }
+    .back-home-btn {
+        left: 10px;
+        bottom: 10px;
+    }
+}
+</style>
+{% endblock %}
+{% endblock %}

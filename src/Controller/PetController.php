@@ -9,12 +9,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/pet')]
-final class PetController extends AbstractController
+class PetController extends AbstractController
 {
-    #[Route(name: 'app_pet_index', methods: ['GET'])]
+    // ✅ List all pets
+    #[Route('/', name: 'app_pet_index', methods: ['GET'])]
     public function index(PetRepository $petRepository): Response
     {
         return $this->render('pet/index.html.twig', [
@@ -22,26 +23,28 @@ final class PetController extends AbstractController
         ]);
     }
 
+    // ✅ Create new pet
     #[Route('/new', name: 'app_pet_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $em): Response
     {
         $pet = new Pet();
         $form = $this->createForm(Pet1Type::class, $pet);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($pet);
-            $entityManager->flush();
+            $em->persist($pet);
+            $em->flush();
 
-            return $this->redirectToRoute('app_pet_index', [], Response::HTTP_SEE_OTHER);
+            $this->addFlash('success', 'Pet added successfully!');
+            return $this->redirectToRoute('app_pet_index');
         }
 
         return $this->render('pet/new.html.twig', [
-            'pet' => $pet,
             'form' => $form,
         ]);
     }
 
+    // ✅ Show pet details
     #[Route('/{id}', name: 'app_pet_show', methods: ['GET'])]
     public function show(Pet $pet): Response
     {
@@ -50,16 +53,18 @@ final class PetController extends AbstractController
         ]);
     }
 
+    // ✅ Edit pet
     #[Route('/{id}/edit', name: 'app_pet_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Pet $pet, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, Pet $pet, EntityManagerInterface $em): Response
     {
         $form = $this->createForm(Pet1Type::class, $pet);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
+            $em->flush();
 
-            return $this->redirectToRoute('app_pet_index', [], Response::HTTP_SEE_OTHER);
+            $this->addFlash('success', 'Pet updated successfully!');
+            return $this->redirectToRoute('app_pet_index');
         }
 
         return $this->render('pet/edit.html.twig', [
@@ -68,16 +73,18 @@ final class PetController extends AbstractController
         ]);
     }
 
-#[Route('/{id}', name: 'app_pet_delete', methods: ['POST'])]
-public function delete(Request $request, Pet $pet, EntityManagerInterface $entityManager): Response
-{
-    if ($this->isCsrfTokenValid('delete' . $pet->getId(), $request->request->get('_token'))) {
-        $entityManager->remove($pet);
-        $entityManager->flush();
+    // ✅ Delete pet
+    #[Route('/{id}', name: 'app_pet_delete', methods: ['POST'])]
+    public function delete(Request $request, Pet $pet, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid('delete' . $pet->getId(), $request->request->get('_token'))) {
+            $em->remove($pet);
+            $em->flush();
+            $this->addFlash('success', 'Pet deleted successfully!');
+        } else {
+            $this->addFlash('error', 'Invalid CSRF token. Please try again.');
+        }
+
+        return $this->redirectToRoute('app_pet_index');
     }
-
-    return $this->redirectToRoute('app_pet_index', [], Response::HTTP_SEE_OTHER);
-}
-
-
 }
